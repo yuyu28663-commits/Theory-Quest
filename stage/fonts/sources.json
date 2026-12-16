@@ -1,0 +1,31 @@
+{
+  "choice": "User selected B on 2026-12-05 JST",
+  "fonts": [
+    {
+      "file": "MochiyPopOne-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
+      "bytes": 5163948,
+      "sha256": "9e009430e1316c271a5f34759c6b65fc343c4e806f193042528887e7235a92c6"
+    },
+    {
+      "file": "MochiyPopOne-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mochiypopone/OFL.txt",
+      "bytes": 4387,
+      "sha256": "76be26178f13ef82866cf6a5c54272191bb583c203ad7035021c7681c9043558"
+    },
+    {
+      "file": "RoundedMplus1c-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/roundedmplus1c/OFL.txt",
+      "bytes": 4397,
+      "sha256": "67f64c5509e5151796599e3ad47c3131cbe0c80c4f9430b90236a1249c2eacc9"
+    },
+    {
+      "file": "RoundedMplus1c-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/roundedmplus1c/RoundedMplus1c-Bold.ttf",
+      "bytes": 3542592,
+      "sha256": "c358630584e8e2d8fbd6121d0f4693255ffef6d1e6d4f3441fd6e5a963a11f9e"
+    }
+  ],
+  "modification": "Original font binaries, no conversion or subsetting",
+  "license": "SIL Open Font License 1.1; see adjacent notices"
+}

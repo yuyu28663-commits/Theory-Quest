@@ -1,0 +1,12 @@
+/* Selected B typography across all game screens. Music glyphs keep their
+   explicit Apple Symbols face in the score renderer. */
+@font-face{font-family:TQMochiy;src:url("fonts/MochiyPopOne-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:TQRounded;src:url("fonts/RoundedMplus1c-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:block}
+html,body,input,select,textarea{font-family:var(--jp);font-weight:700}
+button,.seg button,.btn,.choice,#title .logo .a,#title .logo .b,
+#score .v,#combo .n,#count,#judge .w,#banner .t,
+#result .hd .t,.sc .big,.sc .big.na,.sc .big small,.sc .rank{font-family:TQMochiy,TQRounded;font-weight:400}
+.btn small,.scard .nm,.wk .ln,.wk .pc{font-family:TQRounded;font-weight:700}
+.btn{white-space:nowrap}
+#bubble .nx .btn{flex-shrink:0}
+#stage text[font-family^="Apple Symbols"]{font-weight:400}

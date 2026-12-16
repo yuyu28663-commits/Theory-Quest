@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.amxd binary
+*.mp4 binary
+*.png binary
+*.ttf binary
+stage/tempo07/tempo_assets.js -text -diff
+stage/tempo07/tempo_motions.js -text -diff
+stage/tempo07/purismcore.js -text -diff
+stage/fonts/*-OFL.txt -text

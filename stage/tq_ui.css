@@ -1,0 +1,256 @@
+/* M31: a quiet control layer above the night stage. The score geometry and
+   character artwork stay in the scene; only the interface is restyled. */
+:root{--ui-paper:#fbf9ff;--ui-ink:#282238;--ui-secondary:#665e78;--ui-line:rgba(61,44,87,.13);--ui-accent:#b52c68;--ui-shadow:0 18px 45px rgba(13,8,38,.18),0 2px 6px rgba(13,8,38,.08);--ui-ease:cubic-bezier(.22,.8,.28,1)}
+button{appearance:none;-webkit-appearance:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #32b7ad;outline-offset:4px}
+.btn{min-height:46px;border:1px solid transparent;border-radius:15px;background:#bd326e;color:#fff;box-shadow:0 5px 15px rgba(147,34,83,.18);padding:12px 22px;font-size:17px;transition:background .16s var(--ui-ease),box-shadow .16s var(--ui-ease),transform .16s var(--ui-ease)}
+.btn:hover{background:#a9245c;box-shadow:0 7px 18px rgba(147,34,83,.22)}
+.btn.ui-pressed{transform:scale(.985);box-shadow:0 2px 6px rgba(147,34,83,.16)}
+.btn.ghost,.btn.pk{background:rgba(255,255,255,.65);border-color:var(--ui-line);color:var(--ui-ink);box-shadow:0 1px 3px rgba(35,21,61,.04)}
+.btn.ghost:hover,.btn.pk:hover{background:#fff;border-color:rgba(61,44,87,.24)}
+.btn.sm{min-height:36px;padding:8px 15px;font-size:14px;border-radius:11px;box-shadow:none}
+.btn small{font-size:11px;opacity:.88}
+#title:before{content:"";position:absolute;left:426px;top:158px;width:830px;height:516px;background:rgba(251,249,255,.96);border:1px solid rgba(255,255,255,.8);border-radius:28px;box-shadow:var(--ui-shadow);pointer-events:none}
+#title .logo{left:452px;top:43px}
+#title .logo .a{font-size:16px;letter-spacing:4px;color:#8bf2e3;text-shadow:0 2px 8px rgba(12,7,31,.2)}
+#title .logo .b{font-size:42px;line-height:1.16;letter-spacing:-1.5px;margin-top:8px;-webkit-text-stroke:0;text-shadow:0 3px 18px rgba(9,6,24,.25)}
+#title .logo .c{font-size:14px;line-height:1.5;margin-top:10px;color:#f1ebff;text-shadow:0 2px 5px rgba(9,6,24,.3)}
+#title .source{left:452px;top:647px;color:#6b6078;font-size:10px;letter-spacing:.2px}
+.menu-group{position:absolute;left:452px;top:180px;display:flex;align-items:center;gap:10px;color:#71657f;font-size:11px;letter-spacing:1px}
+.menu-group b{color:#34283e;font-size:12px;letter-spacing:.4px}
+.menu-group.more{top:345px}
+#title .opts{left:452px;top:526px;gap:28px;align-items:center}
+.olbl{color:var(--ui-secondary);font-size:11px;letter-spacing:.5px;text-shadow:none;margin-bottom:7px}
+.seg{border:0;border-radius:11px;padding:3px;gap:3px;background:#eae6f0;box-shadow:inset 0 1px 2px rgba(31,18,48,.04);overflow:visible}
+.seg button{font-size:12px;min-height:31px;padding:6px 12px;background:transparent;color:#665a77;border:0;border-radius:8px;transition:background .14s ease,box-shadow .14s ease}
+.seg button+button{border-left:0}
+.seg button.on{background:#fff;color:#30223f;box-shadow:0 1px 5px rgba(26,16,47,.13)}
+#title .hintC{padding:18px 0 0;font-size:11px;line-height:1.7;color:#74667e;text-shadow:none}
+#title .hintC b{color:var(--ui-accent)!important}
+#title .go{left:452px;top:588px;gap:12px;align-items:center}
+#btnLearn{min-width:274px;min-height:48px;justify-content:space-between;padding:12px 20px}
+#btnChal{min-height:48px;font-size:15px;padding:12px 20px;background:transparent;border-color:rgba(61,44,87,.18)}
+#btnChal:hover{background:#fff}
+/* A compact, truthful connection indicator. Full diagnostics stay available. */
+#conn{right:28px;top:23px!important;left:auto;max-width:360px;z-index:30;padding:0;border:1px solid rgba(255,255,255,.27);border-radius:12px;background:rgba(35,24,62,.88);color:#f0ecfa;box-shadow:0 4px 14px rgba(8,4,22,.14);font-size:11px;line-height:1.5;pointer-events:auto}
+#conn summary{display:flex;gap:7px;align-items:center;min-height:29px;padding:5px 10px;cursor:pointer;list-style:none}
+#conn summary::-webkit-details-marker{display:none}
+#conn summary:after{content:"⌄";font-size:13px;opacity:.75;margin-left:4px}
+#conn i{width:6px;height:6px;border:0;box-shadow:0 0 0 3px rgba(46,230,214,.09);margin:0;background:#c1b9d4}
+#conn.live i{background:#79e3c9}
+#connT{display:block;max-width:340px;border-top:1px solid rgba(255,255,255,.14);padding:10px 12px;color:#e1d9f0;font-size:10px;line-height:1.65;overflow-wrap:anywhere}
+#sfxControls{padding:10px 12px;border-top:1px solid rgba(255,255,255,.14);max-width:340px}
+.sfxRow{display:flex;align-items:center;gap:10px}
+#btnSfx{font:inherit;font-size:11px;white-space:nowrap;border:1px solid #b7adc8;border-radius:7px;background:#efeaf7;color:#34264c;padding:6px 9px;cursor:pointer}
+#btnSfx:hover{background:#fff}#btnSfx:active{background:#d5cae7}#btnSfx:focus-visible,#sfxLevel:focus-visible{outline:3px solid #87e9ce;outline-offset:3px}
+#btnSfx[aria-pressed="false"]{background:#4a3b63;color:#fff}
+#sfxLevel{width:96px;accent-color:#87e9ce;margin:0}
+#sfxStatus{display:block;margin-top:8px;color:#fff;overflow-wrap:anywhere}
+#sfxControls small{display:block;margin-top:4px;font-size:10px;color:#e1d9f0}
+#conn.error{background:#932545;border-color:#ff97b2;color:#fff;max-width:400px}
+#conn.error i{background:#fff}
+#stage:not([data-phase="title"]) #conn{top:103px!important}
+#stage[data-phase="result"] #conn{top:21px!important}
+/* Gameplay controls share one quiet header; the staff itself is unchanged. */
+#top{left:24px;right:24px;top:20px;height:68px;align-items:center;padding:12px 18px;border:1px solid rgba(255,255,255,.19);border-radius:20px;background:rgba(30,21,54,.9);box-shadow:0 8px 24px rgba(9,5,25,.18)}
+.chip{background:none;color:#fbf8ff;border:0;border-radius:0;box-shadow:none;padding:0;gap:11px;font-size:15px}
+.tag{border:0;border-radius:8px;padding:5px 9px;font-size:11px;letter-spacing:.3px;white-space:nowrap}
+.tag.learn{background:#b9e8dc;color:#184c44}
+.tag.chal{background:#f1b9d0;color:#692140}
+#prog{top:19px;width:310px;margin-left:-145px}
+#prog .bar{height:5px;border:0;background:rgba(235,229,247,.18);box-shadow:none;border-radius:4px}
+#prog .fill{background:#a8dfd1;border-radius:4px}
+#prog .lbl{font-size:10px;letter-spacing:.2px;color:#b8aec9;margin-top:8px;text-shadow:none}
+#prog .lbl b.cur{color:#fff}
+#score .k{font-size:9px;color:#b8aec9;letter-spacing:1.4px;text-shadow:none;margin-bottom:4px}
+#score .v{font-size:27px;letter-spacing:.6px;text-shadow:none;color:#fff}
+#exitStage{right:28px;top:145px;font-size:11px;min-height:30px;padding:6px 11px;background:rgba(248,244,255,.95);border-color:rgba(255,255,255,.65);box-shadow:0 3px 10px rgba(12,7,28,.12)}
+#bubble{left:32px;top:112px;width:478px;padding:16px 20px;background:#fbf9ff;border:1px solid rgba(255,255,255,.8);border-radius:20px;box-shadow:0 10px 28px rgba(12,7,28,.16);font-size:17px;line-height:1.55;color:var(--ui-ink)}
+#bubble:after{display:none}
+#bubble .h{font-size:11px;letter-spacing:1px;color:#7a6681;margin-bottom:6px}
+#bubble b{color:#a1265c}
+#bubble .nx{gap:14px;margin-top:12px}
+#bubble .nx small{font-size:11px;line-height:1.55;color:#756b80}
+#bubble .btn{font-size:14px}
+#stage[data-phase="learn"] #bubble{left:452px;top:111px;width:780px;font-size:16px;line-height:1.5;padding:14px 20px}
+#stage[data-phase="learn"] #bubble.choiceMode{width:780px}
+#stage[data-phase="learn"] #judge{left:214px!important;top:144px;width:320px;margin-left:-160px}
+#stage[data-phase="learn"] #judge .w{font-size:29px!important}
+.choiceList{gap:10px;margin-top:10px}
+.choice{border:1px solid #ddd5e5;border-radius:11px;background:#f1edf6;color:#372840;padding:9px 12px;font-size:14px;transition:background .15s ease,transform .15s ease}
+.choice:hover{background:#e6f2ee;border-color:#93c3b3}
+.choice.ui-pressed{transform:scale(.985)}
+.choice b{font-size:11px;color:#a1265c;margin-bottom:3px}
+#combo{left:794px;top:119px;width:190px;margin-left:-95px}
+#combo .n{font-size:48px;line-height:1.1;color:#fff1a3;-webkit-text-stroke:0;text-shadow:0 3px 12px rgba(12,6,28,.5)}
+#combo .k{font-size:10px;letter-spacing:3px;color:#f0e7fb;text-shadow:0 2px 5px rgba(9,5,25,.45);margin-top:4px}
+#judge{top:133px;width:340px}
+#judge .lb{font-size:10px;letter-spacing:1.2px;padding:3px 8px;margin-bottom:4px;border:0;border-radius:6px;background:rgba(35,24,61,.86);color:#e9dff2}
+#judge .w{font-size:37px;-webkit-text-stroke:0;letter-spacing:0;text-shadow:0 3px 10px rgba(9,4,24,.72)}
+#judge .p{font-size:13px;border:1px solid rgba(255,255,255,.85);border-radius:9px;box-shadow:0 3px 10px rgba(9,4,24,.14);padding:4px 11px;margin-top:6px;background:#fbf9ff;color:#32243e}
+#judge .p.ng{background:#a72b58;color:#fff;border-color:rgba(255,255,255,.3)}
+#judge .el{font-size:12px;color:#f1e8f7;text-shadow:0 2px 5px rgba(9,4,24,.6);margin-top:5px}
+#count{-webkit-text-stroke:0;text-shadow:0 5px 20px rgba(35,24,62,.25);font-size:88px}
+#banner .t{font-size:50px;-webkit-text-stroke:0;text-shadow:0 4px 18px rgba(17,7,38,.6);transform:none;letter-spacing:-1px}
+#banner .s{font-size:15px;background:rgba(33,22,57,.93);color:#f1eaf9;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 18px;margin-top:16px}
+#toast{top:202px;z-index:31}
+#toast span{font-size:14px;border:1px solid rgba(255,255,255,.85);border-radius:12px;background:#fff0c2;box-shadow:0 6px 18px rgba(15,8,31,.15);padding:10px 16px}
+/* Piano keys remain actual raised white/black keys with precise MIDI feedback. */
+#keys{left:808px;top:570px;width:448px;height:134px}
+.wk{background:#fcfbff;border:1px solid #c3bacf;border-radius:0 0 10px 10px;box-shadow:0 4px 0 #b8afc7,0 6px 12px rgba(18,10,36,.12);color:#30253d}
+.wk .jn{font-size:16px;bottom:24px}
+.wk .ln{font-size:11px;color:#7b6b88;bottom:9px}
+.wk .pc{color:#7b6b88;border:1px solid #dfd8e8;border-radius:4px;font-size:9px}
+.wk.down{transform:translateY(3px);background:#b6e5d8;box-shadow:0 1px 0 #8cacac}
+.wk.ok{background:#f9e8a2}.wk.ng{background:#dc88a7;color:#3c1730}.wk.ng .ln{color:#6e2948}
+.bk{background:linear-gradient(#42374e,#251d34);border:1px solid #21192f;border-radius:0 0 7px 7px;box-shadow:inset 0 -5px 0 #51445f,0 3px 5px rgba(16,9,29,.23)}
+.bk.down{background:#7fc7b6;box-shadow:inset 0 -3px 0 #57a38e}.bk .bn{font-size:9px;color:#f4eefa}
+#keylbl{left:808px;top:535px;min-height:29px;border-radius:10px 10px 0 0;padding:7px 10px;background:rgba(31,22,52,.94);font-size:11px;letter-spacing:.2px;border:1px solid rgba(255,255,255,.18);color:#e8dff1}
+#practicePrompt{left:452px;top:145px;width:780px;padding:16px 20px;border:1px solid rgba(255,255,255,.8);border-radius:20px;background:#fbf9ff;box-shadow:0 10px 28px rgba(12,7,28,.16);color:#30253d}
+#practiceCounter{font-size:11px;color:#7b6983;letter-spacing:.7px}
+#practiceQuestion{font-size:23px;line-height:1.4;margin-top:6px}
+#practiceFeedback{left:452px;top:508px;width:328px;padding:14px 18px;background:#fbf9ff;border:1px solid rgba(255,255,255,.8);border-radius:18px;box-shadow:0 7px 20px rgba(12,7,28,.13)}
+#practiceStatus{font-size:15px;color:#9c2c5c;line-height:1.45}
+#practiceExplanation{font-size:14px;color:#4c405b;line-height:1.55;margin-top:6px}
+#practiceNext{font-size:10px;color:#7a6d85;margin-top:8px}
+/* Results: two score surfaces, one onward action and a calm review area. */
+#result .panel{left:426px;top:72px;width:830px;height:602px;padding:26px 28px;border:1px solid rgba(255,255,255,.8);border-radius:28px;background:rgba(251,249,255,.98);box-shadow:var(--ui-shadow);color:var(--ui-ink)}
+#result .hd{gap:8px;align-items:flex-start;flex-direction:column}
+#result .hd .t{font-size:30px;letter-spacing:-.7px;line-height:1.3}
+#result .hd .s{font-size:11px;color:#7a6983;margin-top:1px}
+#result .two{gap:16px;margin-top:22px}
+.sc{border:1px solid #e7e0ec;border-radius:19px;box-shadow:0 3px 9px rgba(40,26,60,.03);padding:16px 18px;background:#fff;min-height:218px}
+.sc .k{font-size:13px;letter-spacing:.1px;gap:7px;color:#41324c;padding-right:26px}
+.sc .k i{width:7px;height:7px;border-radius:3px;border:0;flex-shrink:0}
+.sc .q{font-size:10px;color:#776580;margin-top:5px}
+.sc .big{font-size:58px;margin-top:14px;letter-spacing:-1.2px}
+.sc .big small{font-size:21px;margin-left:4px}
+.sc .big.na{font-size:30px;color:#998aa4}
+.sc .d{font-size:12px;line-height:1.75;color:#6c5d78;margin-top:8px}
+.sc .rank{right:16px;top:58px;width:47px;height:47px;border:0;box-shadow:none;transform:none;font-size:26px;background:#d3ece4!important;color:#285e50!important}
+.sc:nth-child(2) .rank{background:#f2d9e4!important;color:#9c3f66!important}
+.bars{height:38px;gap:8px;margin-top:10px;margin-bottom:19px}
+.bars .barFill{border-radius:5px 5px 2px 2px;box-shadow:none;opacity:.84}
+.bars span{font-size:10px;color:#7c6b87;bottom:-20px}
+#result .rev{margin-top:20px;border-top:1px solid #e3dbe9;padding-top:15px}
+#result .rev .k{font-size:13px;letter-spacing:.4px;color:#46344f}
+#result .rev .items{gap:8px;margin-top:10px;max-height:108px;overflow-y:auto;align-content:flex-start;pointer-events:auto;padding:1px 5px 5px 0}
+.ri,#result .rev .ri{border:1px solid #e3dbe9;border-radius:11px;padding:7px 11px;background:#f2eef6;color:#63516f;font-size:12px}
+#result .acts{left:28px;right:28px;bottom:24px;gap:9px;justify-content:space-between}
+#result .acts .btn{font-size:13px;min-height:42px;border-radius:12px;padding:10px 13px}
+#btnAgain,#btnBack,#btnMenu{background:transparent;border:1px solid #ded5e7;color:#64536f;box-shadow:none}
+#btnAgain:hover,#btnBack:hover,#btnMenu:hover{background:#fff;border-color:#bfb0cd}
+#btnNextStage{background:#bd326e;color:#fff;border:1px solid transparent;box-shadow:0 4px 12px rgba(147,34,83,.15)}
+#btnNextStage:hover{background:#a9245c}
+#dbg{padding:4px 7px;background:#1f1535;border-radius:6px}
+#dbg:empty{display:none}
+@media(prefers-reduced-motion:reduce){.btn,.choice,.seg button{transition:none}.btn:active,.choice.ui-pressed{transform:none}#judge,#combo{transform:none!important}}
+/* Keep navigation out of the lesson card's reading area. */
+#stage:not([data-phase="title"]):not([data-phase="result"]) #conn{left:32px;right:auto;top:103px!important}
+#exitStage{top:38px;right:164px;background:#3c324f;color:#f1eaf9;border-color:rgba(255,255,255,.18);box-shadow:none}
+#exitStage:hover{background:#4c415e}
+#judge{top:119px}
+#exitStage{right:188px}
+#conn summary:after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 1px 3px 5px;opacity:.75}
+#conn[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+
+/* M31 interaction feedback. Native buttons retain their own focus/activation;
+   the class only follows pointer/key hold and is cleared on cancel or blur. */
+.btn.ui-pressed,.choice.ui-pressed{transition-duration:.07s;box-shadow:inset 0 2px 5px rgba(29,16,49,.13)}
+.seg button{transition:background .16s var(--ui-ease),box-shadow .16s var(--ui-ease)}
+.seg button:hover{background:rgba(255,255,255,.5)}
+.seg button.on:hover{background:#fff}
+.seg button.ui-pressed{background:#ddd5e7;box-shadow:inset 0 1px 4px rgba(29,16,49,.13);transition-duration:.07s}
+#title .scard.ui-pressed{background:#e7e0ed;box-shadow:inset 0 2px 6px rgba(29,16,49,.1);transition-duration:.07s}
+#title .scard.sel.ui-pressed{background:#f5e9f0}
+#conn summary{border-radius:11px;transition:background .16s var(--ui-ease)}
+#conn summary:hover{background:rgba(255,255,255,.07)}
+#conn summary.ui-pressed{background:rgba(255,255,255,.13);transition-duration:.07s}
+#conn summary:after{transition:transform .16s var(--ui-ease)}
+.bars .barFill{transform-origin:center bottom}
+@media(prefers-reduced-motion:reduce){.btn.ui-pressed,.choice.ui-pressed,.seg button,#title .scard.ui-pressed,#conn summary,#conn summary:after{transition:none}.btn.ui-pressed,.choice.ui-pressed{transform:none}}
+/* M32 performance: the score stays fixed; feedback is a compact reading line
+   above it, with a local point of contact and independent physical key state. */
+#stage[data-phase="challenge"] #top,#stage[data-phase="closing"] #top{height:56px;padding:10px 18px}
+#stage[data-phase="challenge"] #prog,#stage[data-phase="closing"] #prog{top:25px;width:270px;margin-left:-125px}
+#stage[data-phase="challenge"] #prog .lbl,#stage[data-phase="closing"] #prog .lbl{display:none}
+#stage[data-phase="challenge"] #exitStage,#stage[data-phase="closing"] #exitStage{top:33px}
+#stage[data-phase="challenge"] #conn,#stage[data-phase="closing"] #conn{top:92px!important}
+#stage[data-phase="challenge"] #conn:not([open]):not(.error) #connSummary,#stage[data-phase="closing"] #conn:not([open]):not(.error) #connSummary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* M35. Keep the pulse, timing origin and printed score spatially independent. */
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #prog .bar{overflow:visible;background:#45385f}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #prog .fill{position:relative;background:linear-gradient(90deg,#36bea8,#71f4db 86%,#fff7b7);box-shadow:0 0 10px #5eebd54a}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #prog .fill:after{content:"";position:absolute;right:-4px;top:-2px;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:#fff5bf;box-shadow:0 0 9px #fff084}
+#stage #count{left:432px;top:111px;width:96px;height:90px;margin:0;line-height:84px;font-size:58px;letter-spacing:0;color:#fff4aa;background:linear-gradient(145deg,#492953,#211a3e);border:2px solid #ffdb77;border-radius:30px 30px 30px 9px;box-shadow:0 4px 0 #e95084,0 8px 18px #15092470;text-shadow:0 3px 0 #b24b6b}
+#stage #judge.performance{
+  --signal:#76f7db;--plate:#20444e;left:432px!important;top:112px;width:max-content;min-width:366px;max-width:590px;margin-left:0;text-align:left;
+  padding:13px 20px 14px 77px;border:1px solid #ffffff36;border-radius:23px 23px 23px 8px;
+  background:linear-gradient(105deg,var(--plate),#201932 40%,#251d3b);box-shadow:0 3px 0 var(--signal),0 8px 22px #0e062750
+}
+#stage #judge.performance.accent{--signal:#ffdf7e;--plate:#60402e}
+#stage #judge.performance[data-tone="wrong"]{--signal:#ffa1c7;--plate:#64284f}
+#stage #judge.performance[data-tone="miss"]{--signal:#ded2f8;--plate:#493a62}
+.perf-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.perf-emblem{position:absolute;top:17px;left:15px;width:47px;height:47px;fill:var(--signal);stroke:var(--signal);stroke-width:1.5}
+.perf-emblem path{fill:none;stroke:#28193e;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.perf-pitch{font:700 22px/1.2 var(--jp);color:var(--signal);overflow-wrap:anywhere}
+.perf-timing{font:700 12px/1.45 var(--jp);color:#e0d8ec;margin-top:8px}
+.beat-track{display:inline-block;position:relative;width:100px;height:6px;vertical-align:middle;margin:0 17px 2px 4px;background:#605478;border-radius:5px}
+.beat-track:before,.beat-track:after,.beat-track i{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:3px}
+.beat-track:before{width:var(--zone);height:6px;background:#64c3b7}
+.beat-track:after{height:17px;width:2px;background:#e5fff9}
+.beat-track i{left:var(--at);width:10px;height:10px;background:#fff;color:#fff;box-shadow:0 0 0 2px #211933,0 0 9px #c1fff7;z-index:1;border-radius:50%}
+#judge[data-grade="great"] .beat-track i,#judge[data-grade="good"] .beat-track i{background:#ffdc87}
+#judge[data-tone="wrong"] .beat-track:before{background:#b1a6c5}
+.perf-timing b{font-weight:700;color:#fff}
+.perf-hint{font:700 11px/1.45 var(--jp);color:#efc4d4;margin-top:4px}
+.perf-break{margin-left:12px;padding-left:12px;border-left:1px solid #74667f;color:#ffbad7;font-size:11px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  .perf-emblem{animation:sealIn .205s cubic-bezier(.16,.78,.27,1) both}
+  .perf-pitch{animation:pitchIn .14s ease-out both}
+  .beat-track i{animation:markIn .21s ease-out both}
+}
+@keyframes sealIn{0%{transform:scale(.77) rotate(-10deg)}46%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+@keyframes pitchIn{from{transform:translateY(3px)}to{transform:none}}
+@keyframes markIn{0%{box-shadow:0 0 0 2px #211933,0 0 0 1px #fff}100%{box-shadow:0 0 0 2px #211933,0 0 0 9px transparent}}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #combo{
+  left:auto;right:29px;top:112px;width:166px;height:81px;margin:0;padding:4px 15px 22px 24px;gap:9px;display:flex;align-items:center;justify-content:center;
+  border-radius:24px 9px 24px 24px;overflow:hidden;border:1px solid #ffe6b980;
+  background:linear-gradient(118deg,#682850,#311b42 56%,#281940);box-shadow:0 3px 0 #e65286,0 7px 19px #1e0b3b67
+}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #combo .n{font-size:38px;line-height:1;color:#fff1aa;text-shadow:0 3px 0 #a84958}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #combo .k{font-size:12px;letter-spacing:1px;margin:6px 0 0;color:#fff0f4}
+#stage:is([data-phase="challenge"],[data-phase="closing"]) #combo.milestone{border-color:#ffe9ac;box-shadow:0 3px 0 #ffd653,0 0 22px #ffb45194}
+#comboSteps{display:flex;position:absolute;bottom:9px;left:25px;gap:5px;transform:skewX(-20deg)}
+#comboSteps i{width:19px;height:6px;background:#745778;border-radius:1px}
+#comboSteps[data-lit="1"] i:first-child,#comboSteps[data-lit="2"] i:nth-child(-n+2),#comboSteps[data-lit="3"] i:nth-child(-n+3),#comboSteps[data-lit="4"] i:nth-child(-n+4),#comboSteps[data-lit="5"] i{background:#ffe385;box-shadow:0 0 7px #ffba62b0}
+#comboSweep{display:block;pointer-events:none;position:absolute;left:0;top:0;width:65%;height:100%;background:linear-gradient(90deg,transparent,#fff7cc55,transparent)}
+#stage #combo:before{content:"";width:15px;height:21px;position:absolute;top:11px;left:12px;background:#ff83ac;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%)}
+#stage #combo.milestone:before{background:#fff5ac;transform:scale(1.25)}
+/* The physical press stays independent from any score or delayed chord. */
+.wk,.bk{--edge:#54e9ee}
+.wk.ok,.bk.ok{--edge:#20c79c}
+.wk.ng,.bk.ng{--edge:#fa4a80}
+.wk:before,.bk:before{content:"";position:absolute;left:5px;right:5px;bottom:1px;height:5px;border-radius:6px;background:var(--edge);box-shadow:0 -2px 9px var(--edge);opacity:var(--strike,0);pointer-events:none}
+.wk.down:before,.bk.down:before{opacity:1}
+/* A cold first chord release can spend several frames waiting for compositing.
+   Leave headroom for that initial paint while retaining the independent edge. */
+.wk,.bk{transition:transform .045s var(--ui-ease),background-color .07s linear,box-shadow .045s var(--ui-ease)}
+.wk.down{transform:translateY(3px);transition-duration:.025s,.07s,.025s}
+.bk.down{transform:translateY(2px);transition-duration:.025s,.07s,.025s;background:#3c7469;box-shadow:inset 0 -2px 0 #407568,0 1px 2px rgba(16,9,29,.2)}
+.wk.ok{background:#c5eadf;color:#24483f}.wk.ng{background:#f0bdd0;color:#61263f}.wk.ng .ln{color:#78344e}
+.wk.down.ok{box-shadow:0 1px 0 #8cacac}.wk.down.ng{box-shadow:0 1px 0 #b38399}
+.bk.ok{background:#3b8273;box-shadow:inset 0 -5px 0 #286658,0 3px 5px rgba(16,9,29,.23)}
+.bk.ng{background:#a64065;box-shadow:inset 0 -5px 0 #7c294a,0 3px 5px rgba(16,9,29,.23)}
+.bk.down.ok,.bk.down.ng{box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 2px rgba(16,9,29,.2)}
+.bk.down .bn{color:#fff}
+.wk.ok:after,.wk.ng:after{position:absolute;left:0;right:0;top:9px;text-align:center;font:700 15px/1 var(--jp);pointer-events:none}
+.wk.ok:after{content:"○";color:#256454}.wk.ng:after{content:"×";color:#8b3154}
+.bk.ok:after,.bk.ng:after{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 12px/1 var(--jp);color:#fff;pointer-events:none}
+.bk.ok:after{content:"○"}.bk.ng:after{content:"×"}
+@media(prefers-reduced-motion:reduce){.wk,.bk{transition:none}.wk.down,.bk.down{transform:none}#combo{transform:none!important}}
+
+/* Active-key labels keep the same text contrast as the idle keyboard. */
+.wk.down .ln,.wk.down .pc,.wk.ok .ln,.wk.ok .pc{color:#415f58}
+.wk.ng .ln,.wk.ng .pc{color:#78344e}
+.bk.ok .bn{color:#fff}
