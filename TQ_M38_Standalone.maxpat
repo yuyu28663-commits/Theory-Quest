@@ -56,7 +56,7 @@
         "box": {
           "id": "probe",
           "maxclass": "newobj",
-          "text": "js max36_probe.js",
+          "text": "js max38_probe.js",
           "patching_rect": [
             20,
             110,
@@ -262,7 +262,7 @@
         "box": {
           "id": "label",
           "maxclass": "comment",
-          "text": "M36 Standalone Max - loading stage...",
+          "text": "M38 Standalone Max - loading stage...",
           "numinlets": 1,
           "numoutlets": 0,
           "fontsize": 15,
@@ -476,7 +476,7 @@
         }
       }
     ],
-    "title": "TQ M36 Standalone Check",
+    "title": "TQ M38 Standalone Check",
     "openinpresentation": 1,
     "toolbarvisible": 0,
     "enablehscroll": 0,
@@ -497,14 +497,14 @@
         "implicit": 1
       },
       {
-        "name": "max36_probe.js",
+        "name": "max38_probe.js",
         "bootpath": ".",
         "patcherrelativepath": ".",
         "type": "TEXT",
         "implicit": 1
       },
       {
-        "name": "max36_inputs.js",
+        "name": "max38_inputs.js",
         "bootpath": ".",
         "patcherrelativepath": ".",
         "type": "TEXT",

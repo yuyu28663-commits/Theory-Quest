@@ -50,7 +50,7 @@
 		"tags": "",
 		"style": "",
 		"subpatcher_template": "",
-		"title": "Theory Quest スコア・ステージ M36",
+		"title": "Theory Quest スコア・ステージ M38",
 		"boxes": [
 			{
 				"box": {

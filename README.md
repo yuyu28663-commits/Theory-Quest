@@ -1,14 +1,20 @@
 # Theory Quest · スコア・ステージ
 
-**M36 测试版** · Max for Live MIDI 效果器 · 日语界面 · 六个关卡 · [代码 GPLv3](LICENSE)
+**M38 测试版** · Max for Live MIDI 效果器 · 日语界面 · 六个关卡 · [代码 GPLv3](LICENSE)
 
 跟着指挥员テンポ读谱、弹琴、打拍子。先从三个音的问答开始，接着练习和弦、音程和调性。每五连都会点亮夜空，连击越高，舞台上的灯光就越丰富。
 
-[**下载游戏 · M36 ZIP**](https://github.com/yuyu28663-commits/Theory-Quest/releases/download/m36/Theory-Quest-M36.zip)　·　[有声演示](docs/gameplay.mp4)　·　[源代码 ZIP](https://github.com/yuyu28663-commits/Theory-Quest/archive/refs/heads/main.zip)　·　[日本語ガイド](START_HERE.md#日本語)
+[**下载游戏 · M38 ZIP**](https://github.com/yuyu28663-commits/Theory-Quest/releases/download/m38/Theory-Quest-M38.zip)　·　[有声演示](docs/gameplay.mp4)　·　[源代码 ZIP](https://github.com/yuyu28663-commits/Theory-Quest/archive/refs/tags/m38.zip)　·　[日本語ガイド](START_HERE.md#日本語)
 
-[![第 2 关演奏画面，35 连击。谱面位于中间，指挥员和舞台灯光分布在周围。](docs/stage.png)](docs/gameplay.mp4)
+[![第四关「音程ラボ」学习画面。テンポ将右手收向下巴，左手握指挥棒。](docs/stage.png)](docs/gameplay.mp4)
 
-*上图来自独立 Max 的脚本演奏。视频来自浏览器模式，保留游戏伴奏和判定音。*
+*点击图片观看第四关的有声演示。画面录自独立 Max，使用模拟按键。*
+
+## M38 更新
+
+- テンポ挥手后进入待机和指挥演出。左手拿棒，右手随前臂转动，宽袖会遮住腕根。
+- 第四关「音程ラボ」从挥手进入思考时，右手沿短弧收向胸前。提前作答或连续答错，仍能看到白手套。左手的棒尖跟随谱位。
+- 选关图标增加分层透视和按压反馈，琴键和结算徽章增加立体感。六关的题目、判定和计分规则保持不变。
 
 ## 在 Ableton Live 里演奏
 
@@ -42,16 +48,17 @@
 
 ## 开发与验证
 
-使用 Node.js 22 或更高版本，无需安装 npm 包。在仓库根目录运行下列命令。第二条需要 Chrome，可用 `CHROME` 环境变量指定程序路径。
+使用 Node.js 24，无需安装 npm 包。在仓库根目录运行下列命令。最后一条需要 Chrome，可用 `CHROME` 环境变量指定程序路径。
 
 ```sh
+node tools/audit.mjs
 node --test tests/*.mjs
 node tools/check_menu.mjs
 ```
 
-- **独立 Max**　用 Max 打开 [TQ_M36_Standalone.maxpat](TQ_M36_Standalone.maxpat)。看到 Ready 后点一下舞台空白处，再点 start。它会模拟两轮第 2 关演奏，在项目根目录写入本地日志。窗口里的 Live 连接提示只表示舞台已与 Max 通信。
+- **独立 Max**　用 Max 打开 [TQ_M38_Standalone.maxpat](TQ_M38_Standalone.maxpat)。看到 Ready 后点一下舞台空白处，再点 start。它会模拟两轮第 2 关演奏，在项目根目录写入本地日志。窗口里的 Live 连接提示只表示舞台已与 Max 通信。
 - **重新构建**　已有设备可直接使用。需要修改补丁生成逻辑时，在工作副本运行 `node tools/build_device.mjs`。默认读取 macOS 上 Live 12 Suite 自带的 MIDI 效果器模板，也可用 `TQ_MIDI_TEMPLATE` 指定本机模板。命令会重建同名的 `.amxd` 和 `.maxpat`。
-- **验证范围**　仓库包含可独立运行的测试。M36 原工程做过独立 Max 脚本演奏和浏览器测试。上传版将补丁缓存中的路径改为相对路径，未在 Live 宿主或实体 MIDI 键盘上复测。
+- **验证范围**　M38 已做浏览器和独立 Max 模拟输入测试。第四关录屏覆盖五道学习题、连续答错和重进抢答。尚未用 Live 宿主或实体 MIDI 键盘复测。
 
 ## 开源许可与美术
 

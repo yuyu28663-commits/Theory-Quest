@@ -12,7 +12,7 @@ const read = file => readFileSync(resolve(root, file), 'utf8');
 const hash = data => createHash('sha256').update(data).digest('hex');
 
 test('Both Max patches resolve dependencies relative to the extracted folder', () => {
-  for (const file of ['TheoryQuest_Stage.maxpat', 'TQ_M36_Standalone.maxpat']) {
+  for (const file of ['TheoryQuest_Stage.maxpat', 'TQ_M38_Standalone.maxpat']) {
     const deps = JSON.parse(read(file)).patcher.dependency_cache;
     assert.ok(deps.some(dep => dep.name === 'tq_device.js'));
     for (const dep of deps) {

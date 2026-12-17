@@ -1,0 +1,279 @@
+/* M38 · night-stage instruments. Keep flat, stable hit targets and type.
+   The cap, printed face, and three illustration planes sit inside each one. */
+#stage #title .cards .scard.tq-relief {
+  --tq-x:0; --tq-y:0;
+  --tq-material:#f4f1fc; --tq-tint:#ded8f1;
+  --tq-light:#e4faf7; --tq-glaze:#b7a8d780;
+  --tq-base:#a79ac9; --tq-side:#766999;
+  --tq-rim:#e8e4ff; --tq-trim:#c4badb; --tq-flare:#b0a5d100;
+  --tq-raise:0px; --tq-seat:1px;
+  --tq-response:.21s; --tq-ease:cubic-bezier(.18,.74,.23,1);
+  background:transparent; border-color:transparent;
+  box-shadow:0 8px 12px -3px #08051e5c;
+  transition:box-shadow .18s var(--ui-ease);
+  perspective:670px; perspective-origin:50% 27%; overflow:visible
+}
+#stage #title .cards .scard.tq-relief:nth-child(n+4) { --tq-light:#fff0f5 }
+#stage #title .cards .scard.tq-relief:is(:hover,:focus-visible) {
+  --tq-material:#fff; --tq-tint:#f2ebff;
+  --tq-rim:#fffdff; --tq-trim:#dccccf; --tq-flare:#bfa1ff4a;
+  --tq-raise:4px; --tq-seat:-1px
+}
+#stage #title .cards .scard.tq-relief.sel {
+  --tq-material:#fffcef; --tq-tint:#ffe9a3; --tq-light:#fffef5; --tq-glaze:#ffc872a8;
+  --tq-rim:#fa5188; --tq-trim:#ffb64e;
+  --tq-base:#ff7992; --tq-side:#ac305e; --tq-flare:#fa387c7d;
+  --tq-raise:5px; --tq-seat:-1px;
+  box-shadow:0 9px 22px -4px #ff62934a
+}
+#stage #title .cards .scard.tq-relief.ui-pressed {
+  --tq-raise:-4px; --tq-seat:4px; --tq-response:.062s; --tq-ease:ease-out;
+  box-shadow:0 5px 8px -3px #1306264d
+}
+#title .tq-relief .tq-shell {
+  display:block; position:absolute; inset:-1px; border-radius:17px;
+  transform-style:preserve-3d; pointer-events:none;
+  transform:translate3d(0,var(--tq-seat),var(--tq-raise))
+    rotateX(calc(3deg - var(--tq-y)*4deg)) rotateY(calc(var(--tq-x)*-4deg));
+  transition:transform var(--tq-response) var(--tq-ease)
+}
+#title .tq-relief .tq-shell::before,
+#title .tq-relief .tq-shell::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  transition:box-shadow .17s var(--ui-ease),background-color .17s var(--ui-ease)
+}
+/* Lower mould and sloping front edge. The lower face remains below the
+   chamfer as the cap leans toward or away from the pointer. */
+#title .tq-relief .tq-shell::before {
+  transform:translate3d(0,4px,-4px); background-color:var(--tq-base);
+  background-image:linear-gradient(90deg,#fff4,transparent 14%,transparent 86%,#26154125);
+  box-shadow:0 2px var(--tq-side),0 4px 8px -1px #16093261
+}
+#title .tq-relief .tq-edge {
+  position:absolute; left:13px; right:13px; bottom:-8px; height:9px; border-radius:0 0 6px 6px;
+  transform-origin:50% 0; transform:translateZ(3px) rotateX(-56deg);
+  background:linear-gradient(90deg,#f0dafe24,transparent 12% 88%,#28153d1c),linear-gradient(var(--tq-base),var(--tq-side))
+}
+#title .tq-relief .tq-shell::after {
+  transform:translateZ(3px);
+  background-color:var(--tq-material);
+  background-image:
+    radial-gradient(ellipse 80% 60% at calc(20% + var(--tq-x)*28%) calc(2% + var(--tq-y)*18%),#ffffffd9,transparent 85%),
+    linear-gradient(167deg,var(--tq-light) -24%,transparent 58%),
+    linear-gradient(transparent 43%,var(--tq-tint));
+  box-shadow:inset 0 2px 1px #fff,inset 0 -2px var(--tq-glaze),inset 0 -1px var(--tq-trim),
+    0 0 0 1px var(--tq-rim),0 4px 16px var(--tq-flare)
+}
+#title .tq-relief.sel .tq-shell::after {
+  box-shadow:inset 0 0 0 2px #fffbee,inset 0 -5px var(--tq-trim),
+    0 0 0 2.5px var(--tq-rim),0 4px 17px var(--tq-flare)
+}
+#title .scard.tq-relief .no { color:#645578; font-size:11px }
+#title .scard.tq-relief.sel .no { color:#ac235a }
+#title .scard.tq-relief .nm { text-shadow:0 1px #fff9 }
+#title .scard.tq-relief.sel::after {
+  background:linear-gradient(125deg,#ffb447 12%,#fa396d 45%,#a31c61 90%);
+  transform:perspective(90px) rotateY(calc(var(--tq-x)*-16deg)) translateZ(3px)
+}
+/* The original .card-art owns the tap accent and each .tq-icon-part owns
+   its beat. Tilt a separate parent so neither animation can be cancelled. */
+#title .scard.tq-relief .card-art { perspective:540px; perspective-origin:50% 50% }
+#title .scard.tq-relief .tq-diorama {
+  position:absolute; inset:0; display:block; transform-style:preserve-3d;
+  transform:translate3d(0,0,0)
+    rotateX(calc(var(--tq-y)*-8deg)) rotateY(calc(var(--tq-x)*-9deg));
+  transition:transform var(--tq-response) var(--tq-ease)
+}
+/* At rest, pre-scale by (540-z)/540 to cancel perspective magnification.
+   All 3 planes project back to the original 74px ink drawing, including the
+   DJ's record labels. A tilt still reveals the depth between them. */
+#title .scard.tq-relief .tq-plane, #title .scard.tq-relief .quest-icon {
+  position:absolute; inset:0; width:100%; height:100%;
+  overflow:visible; transform-origin:50% 50%
+}
+#title .scard.tq-relief .tq-rear { transform:translateZ(-7px) scale(1.012963) }
+#title .scard.tq-relief .tq-diorama .quest-icon {
+  transform:translateZ(6px) scale(.988889);
+  filter:drop-shadow(0 1px 0 #fffb) drop-shadow(0 2px 1px #30153d24)
+}
+#title .scard.tq-relief .tq-fore { transform:translateZ(16px) scale(.970370) }
+#title .scard.tq-relief[data-stage="s6"] .tq-fore { transform:translateZ(9px) scale(.983333) }
+#title .scard.tq-relief.ui-pressed .tq-diorama {
+  transform:translate3d(0,3px,-15px) rotateX(-4deg)
+}
+
+/* Raised action keys. A recessed border stays fixed and the top hinges
+   around its far edge. No label insertion or hit-test changes. */
+#stage #title .go .btn, #stage #result .acts .btn {
+  --tq-top:#594477; --tq-shade:#443465; --tq-wall:#30234e; --tq-line:#917eb0;
+  --tq-accent:#1209229e;
+  position:relative; isolation:isolate;
+  background:var(--tq-wall); border-color:transparent;
+  box-shadow:0 3px var(--tq-wall),0 9px 13px -4px var(--tq-accent);
+  transition:box-shadow .16s var(--ui-ease),transform .15s var(--ui-ease)
+}
+#stage #title .go #btnLearn, #stage #result .acts #btnNextStage {
+  --tq-top:#79efda; --tq-shade:#47ddc5; --tq-wall:#2a9ea2; --tq-line:#adfff0;
+  --tq-accent:#55eed43d; text-shadow:0 1px #ffffff47
+}
+#stage #title .go .btn::before, #stage #result .acts .btn::before {
+  content:""; position:absolute; inset:-1px; border:1px solid var(--tq-line); border-radius:inherit;
+  background:linear-gradient(152deg,#ffffff21,transparent 43%),linear-gradient(var(--tq-top),var(--tq-shade));
+  box-shadow:inset 0 1px #ffffff45,inset 0 -1px #2014341c;
+  z-index:-1; pointer-events:none; transform-origin:50% 0;
+  transform:perspective(410px) translateY(-1px) rotateX(3deg);
+  transition:transform .19s cubic-bezier(.19,.8,.29,1.21),box-shadow .17s var(--ui-ease)
+}
+#stage #title .go .btn:is(:hover,:focus-visible)::before,
+#stage #result .acts .btn:is(:hover,:focus-visible)::before {
+  transform:perspective(410px) translateY(-2px) rotateX(5deg);
+  box-shadow:inset 0 0 0 1px #ffffff33,inset 0 9px 18px #ffffff1f
+}
+#stage #title .go .btn.ui-pressed, #stage #result .acts .btn.ui-pressed {
+  transform:translateY(1px) scale(.988); transition-duration:.06s;
+  box-shadow:0 3px var(--tq-wall),0 4px 6px -2px var(--tq-accent)
+}
+#stage #title .go .btn.ui-pressed::before, #stage #result .acts .btn.ui-pressed::before {
+  transform:perspective(410px) translateY(2px) rotateX(-4deg);
+  box-shadow:inset 0 3px 7px #28143623; transition-duration:.06s
+}
+#stage #title .seg { box-shadow:0 1px #b1a1d452,inset 0 2px 4px #0c0625b8 }
+#stage #title .seg button.on { box-shadow:inset 0 1px white,inset 0 -2px #dad1eb,0 1px 3px #120b25db }
+#stage #title .seg button.ui-pressed { box-shadow:inset 0 2px 4px #28163c40 }
+
+/* Keep the existing strike LED and judgement glyphs on both key types.
+   Recess the near end on note-on. The neutral pose has no transform. */
+#kb .wk, #kb .bk { transform-origin:50% 0 }
+#kb :is(.wk,.bk) .tq-key-face {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  transform-origin:50% 0; transform-style:preserve-3d;
+  transition:transform .045s var(--ui-ease)
+}
+#kb :is(.wk,.bk).down .tq-key-face {
+  transform:perspective(380px) rotateX(-3deg);
+  transition-duration:.025s
+}
+#kb :is(.wk,.bk) .tq-key-face::before,
+#kb :is(.wk,.bk) .tq-key-face::after {
+  content:""; position:absolute; pointer-events:none
+}
+/* Reflected strip on the side facets. The transient uses the existing
+   --strike signal, never the score, to follow very short physical notes. */
+#kb .wk .tq-key-face::before {
+  inset:0; border-radius:inherit;
+  background:linear-gradient(0deg,var(--edge),transparent 37%);
+  opacity:calc(var(--strike,0)*.37)
+}
+#kb .wk .tq-key-face::after {
+  left:3px; right:3px; bottom:-6px; height:6px; border-radius:0 0 8px 8px;
+  background:linear-gradient(100deg,#a69dc4,#d8d1ec 29%,#d8d1ec 71%,#a69dc4);
+  transform-origin:50% 0; transform:perspective(130px) rotateX(-44deg);
+  transition:transform .045s var(--ui-ease)
+}
+#kb .wk.down .tq-key-face::after {
+  background:linear-gradient(90deg,#61788d,var(--edge),#61788d);
+  transform:perspective(130px) rotateX(-72deg);
+  transition-duration:.025s
+}
+#kb .bk .tq-key-face::before {
+  inset:0 1px 5px; border-radius:0 0 4px 4px;
+  background:
+    linear-gradient(104deg,#fff0 20%,#fff2 36%,transparent 41%),
+    linear-gradient(90deg,#fff4,transparent 9%,transparent 90%,#10082199);
+  box-shadow:inset 0 -1px #ffffff3d;
+  transform:perspective(180px) translateZ(2px) rotateX(3deg)
+}
+#kb .bk.down .tq-key-face::before {
+  box-shadow:inset 0 -7px 13px #ffffff18,inset 1px 0 var(--edge);
+  background:linear-gradient(155deg,#fff3,transparent 46%,#ffffff30);
+}
+#kb .bk .tq-key-face::after {
+  left:1px; right:1px; bottom:-3px; height:9px; border-radius:1px 1px 6px 6px;
+  background:linear-gradient(96deg,#150c2a90,#fff1 20%,#fff1 79%,#150c2aab);
+  transform-origin:50% 0; transform:perspective(110px) rotateX(-51deg);
+  transition:transform .045s var(--ui-ease)
+}
+#kb .bk.down .tq-key-face::after {
+  transform:perspective(110px) rotateX(-68deg); transition-duration:.025s
+}
+#kb .wk::before, #kb .bk::before { z-index:1 }
+#kb .wk {
+  background-image:linear-gradient(90deg,#d2c9e531,transparent 10%,transparent 90%,#beb2db45),
+    linear-gradient(#ab9dc840,transparent 41%,#fff1 79%,#fff8 99%);
+  box-shadow:inset 0 -2px 1px #d0c6e460,0 4px #b8afc7,0 6px #716088,0 10px 11px -4px #0c0427b3
+}
+#kb .bk {
+  background-image:linear-gradient(95deg,#fff1,transparent 23%,transparent 80%,#120c2e75),
+    linear-gradient(170deg,#241a32,#524260 75%,#342941 80%);
+  box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 -6px #2c213c,0 3px 5px #10091d78
+}
+#kb .bk:is(.ok,.ng,.down) {
+  background-image:linear-gradient(90deg,#fff1,transparent 28%,transparent 81%,#11063231);
+  box-shadow:inset 0 -5px #18102640,0 3px 5px #10091d54
+}
+#kb .wk.down {
+  box-shadow:inset 0 2px 4px #47336826,0 1px #8cacac,0 2px #5b5978
+}
+#kb .wk.ng.down { box-shadow:inset 0 2px 4px #6d204a1f,0 1px #c483a2,0 2px #73516e }
+#kb .bk.down {
+  box-shadow:inset 0 -2px #1609303b,0 1px 2px #10091d33
+}
+
+/* Medals inherit the original two score colours. Inactive or absent ratings
+   retain their plain, neutral presentation. WAAPI still owns the bounce. */
+#stage #result .sc {
+  box-shadow:inset 0 4px var(--ring),inset 0 -2px #ece2f2,0 3px #bcaed0,0 11px 22px -5px #12062670
+}
+#stage #result .sc .rank:not(.tq-rated) {
+  color:#65577c!important; background:#e8e4f2!important; box-shadow:none
+}
+#result .sc .rank.tq-rated {
+  --tq-gilt:conic-gradient(from -55deg,#fff8bd,#d79543 12%,#ffef94 21%,#fffbe1 32%,#e3a64e 46%,#ffdd76 61%,#fffae2 72%,#cc7c41 84%,#fff8bd);
+  background:linear-gradient(152deg,#fff8,transparent 63%),var(--badge)!important;
+  box-shadow:inset 0 2px 3px #092a441f,inset 0 -2px 0 #fff8,0 4px 11px 5px #3c184b25;
+  text-shadow:0 1px 0 #fff8; perspective:200px
+}
+#result .sc .rank.tq-rated::before,
+#result .sc .rank.tq-rated::after {
+  position:absolute; content:""; border-radius:50%; pointer-events:none
+}
+#result .sc .rank.tq-rated::before {
+  inset:-7px; border:5px solid transparent; background:var(--tq-gilt) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  box-shadow:inset 0 0 0 1px white; transform:rotateX(-5deg) translateZ(2px)
+}
+#result .sc .rank.tq-rated::after {
+  inset:-2px; border:2px solid #fffaf0; box-shadow:inset 0 0 0 1px var(--ring),0 4px 0 2px #6d3e5524;
+  transform:translateZ(2px)
+}
+@media(prefers-reduced-motion:no-preference) {
+  #result .sc .rank.tq-rated { animation:tq-strike-medal .36s cubic-bezier(.21,.71,.31,1) backwards }
+  #result .sc:nth-child(2) .rank.tq-rated { animation-delay:.055s }
+  @keyframes tq-strike-medal {
+    0%,19% { rotate:y -31deg }
+    52% { rotate:y 9deg }
+    77% { rotate:y -3deg }
+    100% { rotate:y 0deg }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #stage #title .cards .scard.tq-relief,
+  #title .tq-relief .tq-shell, #title .tq-relief .tq-shell::after,
+  #title .tq-relief .tq-shell::before, #title .scard.tq-relief .tq-diorama,
+  #stage #title .go .btn, #stage #result .acts .btn,
+  #stage #title .go .btn::before, #stage #result .acts .btn::before {
+    transition:none!important
+  }
+  #title .tq-relief .tq-shell { transform:rotateX(3deg) }
+  #title .scard.tq-relief .tq-diorama,
+  #title .scard.tq-relief.ui-pressed .tq-diorama,
+  #title .scard.tq-relief.sel::after,
+  #stage #title .go .btn::before, #stage #result .acts .btn::before,
+  #stage #title .go .btn.ui-pressed, #stage #result .acts .btn.ui-pressed,
+  #kb .wk.down, #kb .bk.down { transform:none!important }
+  #kb :is(.wk,.bk) .tq-key-face, #kb :is(.wk,.bk) .tq-key-face::after { transition:none!important }
+  #kb :is(.wk,.bk).down .tq-key-face { transform:none }
+  #kb .wk.down .tq-key-face::after { transform:perspective(130px) rotateX(-44deg) }
+  #kb .bk.down .tq-key-face::after { transform:perspective(110px) rotateX(-51deg) }
+}

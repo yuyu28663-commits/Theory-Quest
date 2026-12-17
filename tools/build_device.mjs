@@ -22,7 +22,7 @@ const doc = JSON.parse(template.subarray(32, 32 + srcLen).toString("utf8").repla
 const P = doc.patcher;
 const appversion = P.appversion;
 
-P.title = "Theory Quest スコア・ステージ M36";
+P.title = "Theory Quest スコア・ステージ M38";
 P.description = "MIDI 鍵盤で楽譜を読んで拍に合わせるゲーム。MIDI は加工せずに後段の音源へ通す。";
 P.rect = [60, 60, 1240, 760];
 P.openinpresentation = 1;
@@ -63,7 +63,7 @@ A.raw({ id: "ui-calib", maxclass: "live.numbox", patching_rect: [300, 470, 52, 1
 comment("ui-calib-l", "判定補正（＋＝遅く聞こえる環境向け）", [360, 470, 260, 18], [68, 123, 270, 18], { textcolor: [0.79, 0.75, 0.93, 1] });
 comment("ui-thru", "MIDI は加工せずに次の音源へ通します", [700, 310, 300, 18], [8, 146, 324, 18], { textcolor: [0.18, 0.9, 0.84, 1] });
 
-// ---------- MIDI 直通（演奏音の経路。ゲーム側の状態に関係なく常に通る。M36 判定音は jweb 内の独立バス） ----------
+// ---------- MIDI 直通（演奏音の経路。ゲーム側の状態に関係なく常に通る。M38 判定音は jweb 内の独立バス） ----------
 A.obj("midi-in", "midiin", [40, 40, 50, 22], 1, 1, ["int"]);
 A.obj("midi-out", "midiout", [40, 120, 55, 22], 1, 0);
 A.wire("midi-in", 0, "midi-out", 0);

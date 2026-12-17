@@ -54,7 +54,7 @@ test("依存ファイルがデバイスと同じフォルダーにある", () =>
 });
 
 test("Max の js（ES5）で動くよう、tq_core / tq_device に ES2015 以降の構文がない", () => {
-  for (const f of ["tq_core.js", "tq_device.js", "max36_probe.js", "max36_inputs.js"]) {
+  for (const f of ["tq_core.js", "tq_device.js", "max38_probe.js", "max38_inputs.js"]) {
     const src = fs.readFileSync(path.join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
     assert.doesNotMatch(src, /\b(let|const|class)\s|=>|`/, f);
   }

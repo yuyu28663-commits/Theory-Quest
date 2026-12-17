@@ -132,19 +132,48 @@
     r.hand = w > thr ? a.hand : b.hand; r.expr = w > 0 ? a.expr : b.expr;
     return r;
   }
+  // Interval lesson only. Lift the elbow and forearm together. The forearm
+  // stays well inside the elbow limit and the empty cuff overlaps the bib.
+  function studyRest(p, name) {
+    var b = name === "think_consider_b";
+    p.nU = (b ? 10 : 16) + 1.6 * p.breath;
+    p.nL = (b ? 138 : 145) + 2.2 * p.breath;
+    p.nH = p.nL + 18;
+    return p;
+  }
+  function studyReaction(p, live, sem, step) {
+    var drop = sem === "miss" ? 10 : sem === "hitHigh" ? 4 : 6;
+    p.nU = live.nU - drop * .32;
+    p.nL = live.nL - drop;
+    p.nH = live.nH - drop;
+    // E4 to F5. One staff step is 10 stage pixels. The forearm provides
+    // the lift and a smaller wrist adjustment aims along the shaft.
+    if (sem === "hitHigh" || sem === "hitMid") {
+      var lines = Number.isFinite(step) ? Math.max(0, Math.min(8, step - 2)) : (sem === "hitHigh" ? 5 : 0);
+      p.fU = 48 + 3.6 * lines;
+      p.fL = 69 + 3.7 * lines;
+      p.fH = 85.8 + .98 * lines;
+    }
+  }
   // 任意の割り込み：entry＝直前に表示した姿勢。base_t＝打鍵時点の base ループ位相。
-  function eventFrame(name, t, entry, base, baseT) {
+  function eventFrame(name, t, entry, base, baseT, study) {
     var s = SPEC[name], sem = s[0], duration = s[1];
     if (s[2]) throw new Error("eventFrame requires a non-loop action");
     var L = target(base, baseT + Math.max(t, 0)), live = L.p, lh = L.hand, le = L.expr;
     var A = target(name, t), p = A.p, hand = A.hand, expr = A.expr, k, i;
+    var hold = HOLD[sem];
+    if (study) {
+      studyRest(live, base);
+      if (sem !== "miss") { hold = sem === "hitHigh" ? .196 : .18; duration = hold + .18; }
+    }
     if (t < 0) { var e0 = copyPose(entry); e0.hand = entry.hand; e0.expr = entry.expr; return e0; }
     if (t >= duration) { var d = copyPose(live); d.hand = lh; d.expr = t < duration + .12 ? expr : le; return d; }
-    var hold = HOLD[sem];
     adaptFreeArmToBase(p, live, lh, sem);
+    if (study) studyReaction(p, live, sem, study.step);
     var enter = function (a) { return (sem !== "clear" && sem !== "crouch") ? (.60 + .40 * (1 - Math.exp(-38 * a))) : smooth(a / (sem === "clear" ? .1 : .05)); };
     var e = enter(Math.min(t, hold)), r = 1 - smooth((t - hold) / (duration - hold)), out = {};
-    if (readingHit(lh, sem)) e *= answerEntry(t, hold);
+    if (study) e = smooth(t / (sem === "miss" ? .125 : hold - .04));
+    else if (readingHit(lh, sem)) e *= answerEntry(t, hold);
     for (i = 0; i < KEYS.length; i++) { k = KEYS[i]; out[k] = live[k] + (entry[k] + (p[k] - entry[k]) * e - live[k]) * r; }
     var remaining = 0, arm = ["nU", "nL", "nH"];
     for (i = 0; i < 3; i++) { k = arm[i]; remaining = Math.max(remaining, Math.abs(out[k] - live[k]) / Math.max(1, Math.abs(p[k] - live[k]))); }
@@ -159,6 +188,7 @@
       out.turn = entry.turn + (dest - entry.turn) * smooth(t / .08);
     }
     if (hand === "fist") out.turn = p.turn + (live.turn - p.turn) * smooth(1 - r / .35);
+    if (study) out.hand = lh;
     out.expr = expr;
     return out;
   }
@@ -184,8 +214,37 @@
   function conductedHit(base, name) {
     return SPEC[base][4] !== "think" && /^(hitHigh|hitMid|hitLow|combo)$/.test(SPEC[name][0]);
   }
-  function performanceFrame(name, t, entry, base, baseT) {
-    var out = eventFrame(name, t, entry, base, baseT), s = SPEC[name];
+  // The editor's fixed miss starts 60% into the gesture. A missed note or
+  // an extra key during a lift can start much farther from that pose. Give
+  // each chain its own travel time. Always blend to the pose at the current
+  // clip time, including its return, without delaying the event or its face.
+  function recoveryTimes(ev, base) {
+    var action = SPEC[ev.name][0], goal = target(ev.name, 0).p;
+    var rest = target(base, ev.baseT0);
+    adaptFreeArmToBase(goal, rest.p, rest.hand, action);
+    function span(side) {
+      var travel = 0;
+      for (var i = 0; i < 3; i++) {
+        var k = side + "ULH"[i];
+        travel = Math.max(travel, Math.abs(ev.entry[k] - goal[k]));
+      }
+      // At a mean 760 deg/s a cubic settles in roughly 19 degrees per
+      // 60 Hz frame at peak speed. Leave the end of both clips untouched.
+      return Math.max(.075, Math.min(action === "miss" ? .16 : .15, travel / 760));
+    }
+    return { f: span("f"), n: span("n"), body: action === "miss" ? .055 : 0 };
+  }
+  function recoverGesture(ev, pose) {
+    var times = ev.recovery;
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i], side = k === "turn" ? "n" : k[0];
+      var span = side === "n" || side === "f" ? times[side] : times.body;
+      if (ev.age < span) pose[k] = ev.entry[k] + smooth(ev.age / span) * (pose[k] - ev.entry[k]);
+    }
+  }
+  function performanceFrame(name, t, entry, base, baseT, study) {
+    var out = eventFrame(name, t, entry, base, baseT, study), s = SPEC[name];
+    if (study) return out;
     var live = performanceBase(base, baseT + Math.max(0, t));
     var raw = sample(base, baseT + Math.max(0, t)), hold = HOLD[s[0]];
     var r = 1 - smooth((t - hold) / (s[1] - hold)), i, k;
@@ -357,32 +416,97 @@
   function createController(data) {
     indexMotions(data);
     var groups = data.groups, counters = {};
-    function pick(group) {
+    function pick(group, sequence) {
       var list = groups[group]; if (!list || !list.length) throw new Error("Tempo: 動作グループがありません " + group);
-      var n = counters[group] || 0; counters[group] = n + 1;
+      // A spelling can change a study gesture without consuming the next
+      // challenge variant on another MIDI lane.
+      var key = sequence || group;
+      var n = counters[key] || 0; counters[key] = n + 1;
       return list[n % list.length];        // A, B, A, B …（記録して再現できる）
     }
     var S = { clock: 0, base: null, baseAge: 0, entry: null, event: null, pose: null, face: {}, sec: {}, faceOff: {}, secOff: {}, log: [], params: null };
-    var sleeveEntry = null, armEntry = null;
+    var sleeveEntry = null, armEntry = null, study = false, nearReach = 0, studyHand = 0, studyArc = null;
+    // Title-only rehearsal. Keep the last *visible* pose in the controller,
+    // so selecting a lesson in the middle of a pickup never snaps the arm.
+    var recital = null, liveBody = null;
+    function titleRehearsal(dt, cue, pose, params) {
+      liveBody = null;
+      if (!cue || !cue.recital || !cue.title || S.entry || S.event || SPEC[S.base][0] !== 'idle') return;
+      if (!host.TQScore) throw new Error('Missing M38 rehearsal curves');
+      if (!recital) recital = {age:0, phrase:0};
+      var tempo = cue.running && cue.tempo>0 ? Math.max(72,Math.min(156,cue.tempo)) : 128;
+      recital.age += dt;
+      var a = recital.phrase, isCue = a >= 10;
+      var t = isCue ? (a-10)*60/tempo : a;
+      var q = host.TQScore.at(isCue?'conduct':'idle',t,isCue?tempo:96);
+      var blend = smooth(recital.age/.46);
+      // The downbeat sequence starts after the four-beat preparation.
+      // Blend the eyelids and the editor tracks across the shared rest pose.
+      var distance = isCue ? Math.min(a-10,42-a)*60/tempo : Math.min(a,10-a);
+      if (isCue && distance<.32) {
+        var hold = host.TQScore.at('idle',0,96), m = smooth(distance/.32);
+        for (var v in q.params) q.params[v]=hold.params[v]+m*(q.params[v]-hold.params[v]);
+        for (var j=0;j<KEYS.length;j++){var f=KEYS[j];q.pose[f]=hold.pose[f]+m*(q.pose[f]-hold.pose[f]);}
+      }
+      for (var k in params) if (Number.isFinite(q.params[k])) params[k] += blend*(q.params[k]-params[k]);
+      for (var i=0;i<KEYS.length;i++) {
+        var key=KEYS[i];
+        if (Number.isFinite(q.pose[key])) pose[key]+=blend*(q.pose[key]-pose[key]);
+      }
+      liveBody = {time:S.clock, energy:q.body.energy*blend, smile:q.body.smile,
+        weight:q.body.weight*blend, bend:q.body.bend*blend, mode:q.body.mode};
+      recital.phrase += dt*(isCue?tempo/60:1);
+      if(recital.phrase >= 42) recital.phrase=(recital.phrase-42)*60/tempo;
+    }
     var emptyArm = ["nU", "nL", "nH"];
     var cueBeat = null, cueGain = 0, cueRunning = false, rejoin = null;
     function visible() { var p = copyPose(S.pose); p.hand = S.pose.hand; p.expr = S.pose.expr; return p; }
     function note(kind, name, extra) { var e = { at: +S.clock.toFixed(4), kind: kind, name: name }; if (extra) for (var k in extra) e[k] = extra[k]; S.log.push(e); if (S.log.length > 400) S.log.shift(); }
-    function startBase(group, cut, keepName) {
+    function startBase(group, cut, keepName, profile) {
+      study = group === "think" && profile === "intervalStudy";
       var previousGroup = S.base && SPEC[S.base][0], name = keepName || pick(group);
+      var wasRehearsing=!!recital;
+      recital=null;liveBody=null;
       cueGain = 0; rejoin = null;
       S.base = name; S.baseAge = 0; S.event = null; armEntry = null;
       if (cut || !S.pose) {
+        studyHand = study ? 1 : 0;
+        studyArc = null;
         S.entry = null;
-        var p = performanceBase(name, 0); S.pose = p;
+        var p = performanceBase(name, 0); S.pose = study ? studyRest(p, name) : p;
         S.faceOff = {}; S.secOff = {};          // 切場：古い手勢・揺れの速度を残さない
       } else {
-        S.entry = { from: visible(), age: 0 };
+        S.entry = { from: visible(), age: 0, reach: nearReach };
+        // The authored elbow values cross the angular seam between a raised
+        // greeting and the chest. Keep the projected sleeve on the short arc.
+        // A lowered arm instead scoops forward from below the elbow.
+        if (study || (studyHand && group === "wave")) {
+          var start = S.entry.from.nL, shift = studyArc ? studyArc.shift : 0;
+          var raised = study ? start - shift < -83 || !!(studyArc && studyArc.raised) : true;
+          var end = study ? (raised && start - shift < 0 ? 360 : 0) : 360 * Math.round((target(name,0).p.nL - start + shift) / 360);
+          var initial = studyArc ? studyArc.palm : smooth((NEUTRAL.nL - start - 36) / 62);
+          S.entry.path = { shift: shift, end: end, raised: raised,
+            palm: initial, forward: studyArc ? studyArc.forward : 0 };
+        }
+        if(wasRehearsing){
+          var goal=target(name,0).p, current=S.entry.from;
+          S.entry.duration = Math.max(.27,Math.min(.78,Math.max(Math.abs(goal.nL-current.nL),Math.abs(goal.fH-current.fH))/386));
+        }
         // The forearm can travel almost 280 degrees from the chest to a
         // greeting. Give that arc time, even when reversing partway through it.
+        if (group === "cheer") S.entry.duration = .43;
         if (group === "wave" || previousGroup === "wave") {
           var travel = Math.abs(target(name, 0).p.nL - S.entry.from.nL);
           S.entry.duration = Math.max(.22, Math.min(.72, travel / 390));
+        }
+        if (study) {
+          // The title has already switched to idle while its greeting is
+          // lowering. Measure the actual pose, including a half-finished wave.
+          var rest = studyRest(target(name, 0).p, name), span = 0;
+          ["nU","nL","nH","fU","fL","fH"].forEach(function (k) {
+            span = Math.max(span, Math.abs(rest[k] - S.entry.from[k]));
+          });
+          S.entry.duration = Math.max(.32, span / 410);
         }
       }
       note(cut ? "static" : "base", name, { group: group });
@@ -392,11 +516,11 @@
       if (S.base && SPEC[S.base][0] === group) return;   // 同じ base の再送は位相を保つ
       startBase(group, false);
     }
-    function setSceneBase(group) {
+    function setSceneBase(group, profile) {
       if (!groups[group]) return;
       var same = S.base && SPEC[S.base][0] === group;
-      if (same && !S.event) return;
-      startBase(group, false, same ? S.base : null);
+      if (same && !S.event && study === (profile === "intervalStudy")) return;
+      startBase(group, false, same ? S.base : null, profile);
       S.secJump = true;
     }
     function setStatic(group) {
@@ -405,24 +529,37 @@
       // 直前の setBase で選んだ変体のまま静止へ切る（stage は setBase→setStatic の順で送る）
       startBase(group, true, S.base && SPEC[S.base][0] === group ? S.base : null);
     }
-    function trigger(pose) {
+    function trigger(pose, lesson) {
       var group = GROUP_OF_POSE[pose];
       if (!group || !groups[group] || SPEC[groups[group][0]][2]) return;   // ループ動作は setBase で
       if (!S.base) startBase("idle", true);
-      var name = pick(group);
+      var name = pick(group, study && lesson && GROUP_OF_POSE[lesson.sequence]);
+      var reading = SPEC[S.base][4] === "think";
+      var interrupted = S.entry || armEntry || (S.event && S.event.age < SPEC[S.event.name][1]);
       // 入る base の位相：入り途中でも打撃が持ち主。base はそのまま、表示中の姿勢から打つ。
       S.event = { name: name, age: 0, fresh: true, entry: visible(), baseT0: S.baseAge };
+      if (study && lesson) S.event.step = lesson.step;
       if (conductedHit(S.base, name)) S.event.onsetFrom = S.params;
-      if (readingHit(SPEC[S.base][4], SPEC[name][0])) {
-        S.event.answerFrom = S.params;
+      // On the lesson-to-challenge accent the free arm leaves the chest.
+      // Only that chain unwinds. The conducting wrist keeps its 75 ms attack.
+      if(group==="combo" && S.entry && S.event.entry.nL>42) S.event.openingArm=true;
+      var correct = readingHit(SPEC[S.base][4], SPEC[name][0]);
+      if (correct || (reading && group === "miss")) {
+        if (correct || study) S.event.answerFrom = S.params;
         // If the player answers during the long sweep from a greeting, let
         // the empty arm finish that sweep while the baton responds on time.
-        if (S.entry && S.entry.duration > .22) {
+        if (S.entry && (S.entry.duration > .22 || !correct)) {
           armEntry = S.entry;
+          armEntry.duration = armEntry.duration || .22;
           armEntry.target = sample(S.base, S.baseAge);
+          if (study) studyRest(armEntry.target, S.base);
         }
         if (armEntry) emptyArm.forEach(function (k) { S.event.entry[k] = armEntry.target[k]; });
       } else armEntry = null;
+      // Preserve the authored wrong-answer gesture from a settled reading
+      // pose. The stage sends crouch only for extra keys during a challenge.
+      if ((group === "miss" && !study && (!reading || interrupted)) || (group === "crouch" && !reading))
+        S.event.recovery = recoveryTimes(S.event, S.base);
       cueGain = 0; rejoin = null; S.entry = null; S.secJump = true;
       note("trigger", name, { pose: pose, base: S.base });
     }
@@ -433,6 +570,12 @@
       dt = Math.max(0, Math.min(0.1, +dt || 0));
       if (!S.base) startBase("idle", true);
       S.clock += dt;
+      if(recital && (!cue || !cue.title || !cue.recital || S.event)){
+        if(!S.event && !S.entry){
+          S.entry={from:visible(),age:0,duration:.37}; S.secJump=true;
+        }
+        recital=null;liveBody=null;
+      }
       // Finish one greeting, then lower the arm across a longer arc on the title.
       // Keep the gameplay A/B selector independent of time spent on this screen.
       if (cue && cue.title && SPEC[S.base][0] === "wave" && !S.event && S.baseAge >= SPEC[S.base][1]) {
@@ -449,20 +592,29 @@
         }
       } else S.baseAge += dt;
       if (ev) {
-        pose = performanceFrame(ev.name, ev.age, ev.entry, S.base, ev.baseT0);
+        pose = performanceFrame(ev.name, ev.age, ev.entry, S.base, ev.baseT0, study && ev);
+        if (ev.recovery) recoverGesture(ev, pose);
+        if(ev.openingArm){
+          var release = performanceBase(S.base,ev.baseT0+ev.age);
+          var reach = smooth(ev.age/.41), accent = Math.pow(Math.sin(Math.PI*smooth(ev.age/.52)),2);
+          emptyArm.forEach(function(k){
+            pose[k] = ev.entry[k]+reach*(release[k]-ev.entry[k]) - (k==="nU"?9:21)*accent;
+          });
+        }
         faceClip = ev.name; faceT = ev.age; secClip = ev.name; secT = ev.age;
       } else if (S.entry) {
         S.entry.age += dt;
         var duration = S.entry.duration || .22;
         pose = baseEntryFrame(S.base, S.entry.age, S.entry.from, duration);
         var styled = performanceBase(S.base, S.entry.age), rawBase = sample(S.base, S.entry.age);
+        if (study) studyRest(styled, S.base);
         for (var bi = 0; bi < KEYS.length; bi++) {
           var bk = KEYS[bi]; pose[bk] += (styled[bk] - rawBase[bk]) * smooth(S.entry.age / duration);
         }
         if (S.entry.age >= duration) S.entry = null;
         faceClip = S.base; faceT = S.baseAge; secClip = S.base; secT = S.baseAge;
       } else {
-        var b = performanceBase(S.base, S.baseAge); pose = b;
+        var b = performanceBase(S.base, S.baseAge); pose = study ? studyRest(b, S.base) : b;
         faceClip = S.base; faceT = S.baseAge; secClip = S.base; secT = S.baseAge;
       }
       // Read the stage clock only. When stopped, rehearse at the displayed BPM.
@@ -500,6 +652,29 @@
         });
         if (arc === 1) armEntry = null;
       }
+      // The approaching forearm turns into camera depth, then folds up.
+      // Continue the same arc when an answer takes over mid-greeting.
+      var crossing = S.entry || armEntry;
+      if (crossing && crossing.path) {
+        var path = crossing.path, phase = smooth(crossing.age / crossing.duration);
+        var roll = smooth((crossing.age / crossing.duration - .04) / .88);
+        var palm = study ? 0 : smooth((NEUTRAL.nL - sample(S.base, crossing.duration).nL - 36) / 62);
+        var forward = smooth(phase / .40) * smooth((1 - phase) / .44);
+        studyArc = { shift: path.shift + (path.end - path.shift) * phase,
+          palm: path.palm + (palm - path.palm) * roll, raised: path.raised,
+          forward: path.forward + (forward - path.forward) * smooth(phase / .35) };
+      } else studyArc = null;
+      if (study && crossing && studyArc) {
+        var toward = smooth(phase / .46) * smooth((1 - phase) / .49);
+        nearReach = crossing.reach + (toward - crossing.reach) * smooth(crossing.age / .18);
+      } else if (nearReach) {
+        nearReach = Math.max(0, nearReach - dt / .2);
+      }
+      // Retain the same glove when an answer interrupts the fold, and on
+      // the way back until the hand is clear of the chest and facing out.
+      if (study) studyHand = Math.min(1, studyHand + dt / .095);
+      else if (studyHand && !studyArc && !nearReach && pose.nL < 25)
+        studyHand = Math.max(0, studyHand - dt / .15);
       S.pose = pose;
       var motions = data.motions, face = clipValues(motions[faceClip], faceT, FACE, {}), sec = clipValues(motions[secClip], secT, SECONDARY, {});
       // Only the explicitly unbaked development bundle uses the neutral keyforms.
@@ -511,13 +686,13 @@
       if (S.secClip !== secClip || S.secJump) offsetsTo(S.secOff, S.sec, sec, SECONDARY);
       // Ordinary and combo strikes share the continuous 75ms arm onset. Blend into
       // the Editor values at the same source time (no retiming/rebaking).
-      // Reading keeps its existing 1/30s sleeve onset; other reactions keep
+      // Reading and recovery ease over 1/30s. Other reactions keep
       // their 92% first frame. Returns retain the existing slower handoff.
       if (S.secClip !== secClip || S.secJump) {
         sleeveEntry = ev && S.sec[SLEEVES[0]] != null ? S.sec : null;
       }
       if (sleeveEntry) {
-        var blend = ev.onsetFrom ? smooth(ev.age / .075) : ev.answerFrom ? smooth(ev.age * 30) : .92 + .08 * smooth(ev.age * 30);
+        var blend = ev.onsetFrom ? smooth(ev.age / .075) : (ev.answerFrom || ev.recovery) ? smooth(ev.age * 30) : .92 + .08 * smooth(ev.age * 30);
         SLEEVES.forEach(function (id) {
           delete S.secOff[id];
           sec[id] = sleeveEntry[id] * (1 - blend) + sec[id] * blend;
@@ -546,17 +721,22 @@
           if (SLEEVES.indexOf(k) < 0) params[k] = sec[k] = fromOnset[k] + (params[k] - fromOnset[k]) * mixAnswer;
         }
       }
+      titleRehearsal(dt,cue,pose,params);
+      if(liveBody){
+        FACE.forEach(function(id){face[id]=params[id];});
+        SECONDARY.forEach(function(id){sec[id]=params[id];});
+      }
       S.face = face; for (k in S.faceOff) S.face[k] = params[k];
       S.sec = sec; for (k in S.secOff) S.sec[k] = params[k];
       S.params = params;
       return params;
     }
     function state() {
-      return { clock: S.clock, base: S.base, baseAge: S.baseAge, entering: !!S.entry,
+      return { clock: S.clock, base: S.base, baseAge: S.baseAge, entering: !!S.entry, nearReach: nearReach, studyHand: studyHand, studyArc: studyArc,
         event: S.event ? { name: S.event.name, age: S.event.age, baseT0: S.event.baseT0 } : null,
         pose: S.pose ? visible() : null, params: S.params, log: S.log.slice() };
     }
-    return { update: update, setBase: setBase, setSceneBase: setSceneBase, setStatic: setStatic, trigger: trigger, state: state, pose: function () { return S.pose; } };
+    return { liveBody: function () { return liveBody; }, nearReach: function () { return nearReach; }, studyHand: function () { return studyHand; }, studyArc: function () { return studyArc; }, update: update, setBase: setBase, setSceneBase: setSceneBase, setStatic: setStatic, trigger: trigger, state: state, pose: function () { return S.pose; } };
   }
 
   /* ---------- 舞台（SVG）への取り付け ---------- */
@@ -590,7 +770,7 @@
       t.setAttribute("x", 0); t.setAttribute("y", -320); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", 11);
       t.setAttribute("font-weight", 800); t.setAttribute("fill", "#FF6B8B"); t.setAttribute("stroke", "#1E1638"); t.setAttribute("stroke-width", 3); t.setAttribute("paint-order", "stroke");
       t.setAttribute("data-tempo-error", "1");
-      t.textContent = "テンポ M25 読込失敗：" + (status.resource || "") + " " + status.error.slice(0, 80);
+      t.textContent = "テンポ M38 読込失敗：" + (status.resource || "") + " " + status.error.slice(0, 80);
       root.appendChild(t);
       // 遊べる状態は保つ：旧 M16 人物で代替し、失敗表示は残す
       if (host.TQSpriteRig && opts.fallback !== false) {
@@ -603,7 +783,7 @@
         } catch (e) { status.fallback = "none: " + e; }
       }
       mark("error");
-      if (host.console) console.error("[Tempo M25]", status.resource, status.error);
+      if (host.console) console.error("[Tempo M38]", status.resource, status.error);
     }
     function need(name, file) { if (!host[name]) throw { message: "スクリプト未読込 " + name, resource: file }; }
     try {
@@ -627,13 +807,14 @@
         status.motionSha256 = host.TQTempoMotions.motionSha256; status.baked = host.TQTempoMotions.baked; status.source = host.TQTempoMotions.source; status.sleeveReturnSeconds = .10; status.drawables = inf.drawables; status.parameters = inf.parameters; status.canvasPixels = inf.canvasPixels;
         status.readyMs = Date.now() - status.startedAt;
         // 読み込み中の最新の場面・動作で最初の絵を出す（まだ 1 フレームも進んでいなければ時間 0 で今の姿勢を求める）
-        renderer.update(ctl.state().params || ctl.update(0)); status.frames++;
+        renderer.update(ctl.state().params || ctl.update(0), {nearReach:ctl.nearReach(),studyHand:ctl.studyHand(),studyArc:ctl.studyArc()}); status.frames++;
         mark("ready"); resolve(status);
       }, function (e) { fail(e, /: (.+)$/.test(String(e && e.message)) ? RegExp.$1 : "tempo07/tq_tempo_renderer.js"); resolve(status); });
     });
     mark("loading");
 
     function forward(fn, arg) { if (fallback) fallback[fn](arg); }
+    var animationAge=0;
     var api = {
       root: root, ready: ready, canvas: canvas,
       update: function (dt, beatPhase, energy, cue) {
@@ -641,14 +822,19 @@
         if (!ctl) return;
         var params = ctl.update(dt, cue);
         if (renderer) {
-          try { renderer.update(params); status.frames++; }
+          try {
+            animationAge+=Math.max(0,Math.min(.1,dt||0));
+            var body=ctl.liveBody() || {time:animationAge,nearReach:ctl.nearReach(),studyHand:ctl.studyHand(),studyArc:ctl.studyArc(),energy:cue && cue.reduced?0:Math.min(1,energy||0)};
+            status.m38Mode=body.mode||'game';status.materials='velvet-rings';
+            renderer.update(params,body);status.frames++;
+          }
           catch (e) { fail(e, "tempo07/tq_tempo_renderer.js"); }
         }
       },
-      trigger: function (pose) { if (ctl) ctl.trigger(pose); forward("trigger", pose); },
+      trigger: function (pose, lesson) { if (ctl) ctl.trigger(pose, lesson); forward("trigger", pose); },
       release: function () { if (fallback && fallback.release) fallback.release(); },
       setStatic: function (base) { if (ctl) ctl.setStatic(base); forward("setStatic", base); },
-      setSceneBase: function (base) { if (ctl) ctl.setSceneBase(base); forward("setBase", base); forward("setStatic", base); },
+      setSceneBase: function (base, profile) { if (ctl) ctl.setSceneBase(base, profile); forward("setBase", base); forward("setStatic", base); },
       setBase: function (base) { if (ctl) ctl.setBase(base); forward("setBase", base); },
       setExpr: function () { /* 表情は各動作の曲線が持つ（Codex 契約：動作再生時は全通道を曲線から） */ },
       batonTip: function () {

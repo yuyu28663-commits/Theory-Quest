@@ -1,9 +1,9 @@
 // Standalone Max 8/9 [js] harness; no MIDI ports, system transport, or song access.
-// The unmodified M36 [js tq_device.js] receives transport and note messages.
+// The unmodified M38 [js tq_device.js] receives transport and note messages.
 autowatch = 0;
 inlets = 2;
 outlets = 2;
-include("max36_inputs.js");
+include("max38_inputs.js");
 var me=this, task=null, idx=-1, mode="load", startMs=0, deadline=0, next=0;
 var ready=false, hello=false, logFile="", logs=[], run=null, results=0, failed=false;
 function stamp(){return new Date().getTime();}
@@ -11,7 +11,7 @@ function stateLabel(s){outlet(1,s);}
 function trace(kind,data){logs.push({ms:stamp(),run:run ? run.id : "",kind:kind,data:data});}
 function save(){
     var f=new File(logFile,"write","TEXT");
-    if(!f.isopen){stateLabel("Cannot write standalone log");error("M36 log open failed: "+logFile+"\n");return false;}
+    if(!f.isopen){stateLabel("Cannot write standalone log");error("M38 log open failed: "+logFile+"\n");return false;}
     f.eof=0;
     for(var i=0;i<logs.length;i++){
         var line=JSON.stringify(logs[i]).replace(/[^\x20-\x7e]/g,function(c){return "\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4);})+"\n";
@@ -24,8 +24,8 @@ function resetClock(){put("st",0);put("tk",0);put("res",480);put("tp",run?run.bp
 function bang(){
     if(inlet!==0||mode!=="load")return;
     var p=me.patcher.filepath;
-    logFile=p.substring(0,p.lastIndexOf("/"))+"/Max36_"+stamp()+".jsonl";
-    trace("launch",{version:max.version,os:max.os,scope:"Standalone Max. Synthetic transport and note inputs."});
+    logFile=p.substring(0,p.lastIndexOf("/"))+"/Max38_"+stamp()+".jsonl";
+    trace("launch",{product:"M38",version:max.version,os:max.os,scope:"Standalone Max. Synthetic transport and note inputs."});
     mode="idle";put("init");resetClock();save();
 }
 function start(){
@@ -45,8 +45,8 @@ function finish(reason){
 function stop(){if(task)finish("stopped");}
 function begin(){
     idx++;
-    if(idx>=max36Runs.length){finish("completed");return;}
-    run=max36Runs[idx];mode="playing";next=0;
+    if(idx>=max38Runs.length){finish("completed");return;}
+    run=max38Runs[idx];mode="playing";next=0;
     stateLabel("Standalone Max  |  "+(idx+1)+" / 2  |  "+run.id+"  |  "+run.bpm+" BPM  |  synthetic MIDI");
     resetClock();put("ui","menu");put("ui","select",run.stage);
     if(run.mode!=="learn")put("ui","challenge");

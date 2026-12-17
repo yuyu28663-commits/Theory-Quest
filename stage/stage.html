@@ -128,7 +128,9 @@ html,body{margin:0;height:100%;background:#0D0826;overflow:hidden}
 #practiceExplanation{font:600 16px/1.5 var(--jp);margin-top:5px}
 #practiceNext{font:700 12px var(--jp);color:#6E64A0;margin-top:6px}
 </style><link rel="stylesheet" href="tq_menu.css"><link rel="stylesheet" href="tq_icon_motion.css">
-<link rel="stylesheet" href="tq_fonts.css"><link rel="stylesheet" href="tq_ui.css"></head>
+<link rel="stylesheet" href="tq_fonts.css"><link rel="stylesheet" href="tq_ui.css"><link rel="stylesheet" href="atelier/depth.css">
+<script defer src="atelier/depth.js"></script>
+</head>
 <body>
 <div id="wrap"><div id="stage">
 <!-- Keep the scenic raster separate from the front score. Otherwise toggling
@@ -182,12 +184,12 @@ html,body{margin:0;height:100%;background:#0D0826;overflow:hidden}
     <g id="beatLamps"></g>
   </g>
   <g id="notes"></g>
-  <g id="stagePulse" opacity="0" transform="translate(206,641)">
+  <g id="stagePulse" opacity="0" transform="translate(141,641)">
     <ellipse rx="142" ry="24" fill="currentColor" opacity=".16"/>
     <ellipse rx="123" ry="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="164 10 16 10" />
     <ellipse rx="111" ry="16" fill="none" stroke="#fff7de" stroke-width="1.5" opacity=".72"/>
   </g>
-  <g id="charLayer" transform="translate(206,642)"></g>
+  <g id="charLayer" transform="translate(141,642)"></g>
   <g id="fx"></g>
   <g id="crowd"></g>
 </svg>
@@ -253,12 +255,17 @@ html,body{margin:0;height:100%;background:#0D0826;overflow:hidden}
 <script src="tq_char.js"></script>
 <script src="assets/rig/rig.js"></script>
 <script src="tq_sprite_rig.js"></script>
-<!-- m4l_36：テンポ M36（Codex の Cubism モデル。描画は PurismCore、動作の適配は tq_tempo_rig.js） -->
+<!-- m4l_38：テンポ M38（Codex の Cubism モデル。描画は PurismCore、動作の適配は tq_tempo_rig.js） -->
 <script src="tempo07/purismcore.js"></script>
 <script src="tempo07/tempo_assets.js"></script>
+<script src="atelier/dye.js"></script>
+<script src="atelier/gloves.js"></script>
+<script src="atelier/velvet.js"></script>
+<script src="atelier/binding.js"></script>
 <script src="tempo07/tq_tempo_renderer.js"></script>
 <script src="tempo07/tempo_motions.js"></script>
 <script src="tempo07/tq_tempo_rig.js"></script>
+<script src="atelier/score.js"></script>
 <script src="../tq_core.js"></script>
 <script src="menu_icons.js"></script>
 <script src="tq_ui_motion.js"></script>
@@ -404,12 +411,12 @@ function buildGuide() {
 
 /* ================== キャラ（仮：動作検証用ベクター。拆件到着後に差し替え） ================== */
 // 主人公：Codex 拆件（codex_art_03/rig_tempo_01）＋ Reboot v1 の動作機構。?vector=1 で旧ベクター（比較用）
-// m4l_36：既定はテンポ M36（Cubism）。?sprite=1 で M16 の拆件人物、?vector=1 で旧ベクター（比較用）。
+// m4l_38：既定はテンポ M38（Cubism）。?sprite=1 で M16 の拆件人物、?vector=1 で旧ベクター（比較用）。
 // 読み込み中も場面・動作の状態は進め、読めた時点の最新姿勢で描く。失敗時は人物の上に失敗した資源を表示する。
 var TEMPO_NOTE = "";
 function tempoStatus(s) {
   window.__tempo = s;
-  TEMPO_NOTE = s.status === "ready" ? "人物：テンポ M36 " + (s.baked ? "二系統・袖焼込 " : "開発版・袖未焼込 ") + String(s.mocSha256).slice(0, 8) + "/" + String(s.artSetSha256).slice(0, 8) + "/" + String(s.motionSha256).slice(0, 8) : s.status === "error" ? "人物：読込失敗 " + (s.resource || "") : "人物：読込中…";
+  TEMPO_NOTE = s.status === "ready" ? "人物：テンポ M38 " + (s.baked ? "二系統・袖焼込 " : "開発版・袖未焼込 ") + String(s.mocSha256).slice(0, 8) + "/" + String(s.artSetSha256).slice(0, 8) + "/" + String(s.motionSha256).slice(0, 8) : s.status === "error" ? "人物：読込失敗 " + (s.resource || "") : "人物：読込中…";
   if ($("connT")) paintConnection();
 }
 var hero = (window.TQTempoRig && !Q.has("sprite") && !Q.has("vector")) ? TQTempoRig.create($("charLayer"), { preserveDrawingBuffer: Q.has("sim") || Q.has("at"), onStatus: tempoStatus })
@@ -417,12 +424,13 @@ var hero = (window.TQTempoRig && !Q.has("sprite") && !Q.has("vector")) ? TQTempo
 var HERO_SCALE = 1.06;
 hero.root.setAttribute("transform", "scale(" + HERO_SCALE + ")");
 // Keep the feet and the baton effects registered while the page changes size.
-var heroSize = 0, heroMove = null;
+var heroSize = 0, heroMove = null, studyScroll = false;
 function placeAt(f) {
   heroSize = f;
-  $("charLayer").setAttribute("transform", "translate(" + (206 + 44*f) + "," + (642 - 2*f) + ")");
+  $("charLayer").setAttribute("transform", "translate(" + (141 + 87*f) + "," + (642 - 2*f) + ")");
   HERO_SCALE = 1.06 + (1.45 - 1.06)*f;
   hero.root.setAttribute("transform", "scale(" + HERO_SCALE + ")");
+  if (studyScroll) $("ribbon").setAttribute("transform", "translate(" + 154*f + ",0)");
 }
 function heroPlace(big, animate) {
   var target = big ? 1 : 0;
@@ -437,11 +445,11 @@ function moveHero(dt) {
   placeAt(heroMove.from + (heroMove.to - heroMove.from)*f*f*(3-2*f));
   if (f === 1) heroMove = null;
 }
-function scenePose(name) {
-  if (hero.setSceneBase) hero.setSceneBase(name);
+function scenePose(name, profile) {
+  if (hero.setSceneBase) hero.setSceneBase(name, profile);
   else { hero.setBase(name); hero.setStatic(name); }
 }
-function hitPoseFor(m) { var s = stepOf(m); return s >= 4 ? "hitHigh" : s >= 2 ? "hitMid" : "hitLow"; }
+function hitPoseFor(m, spelling) { var s = stepOf(m, spelling); return s >= 4 ? "hitHigh" : s >= 2 ? "hitMid" : "hitLow"; }
 
 /* ================== 鍵盤 ================== */
 var kbEl = $("kb"), keyEls = {}, keyHeld = {}, keyInputHeld = {}, keyFlashSt = {}, keyStruck = {};
@@ -555,7 +563,7 @@ function setupMax() {
   Promise.all(Array.prototype.map.call(Object.keys((window.TQ_RIG || { parts: {} }).parts), function (n) {
     return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i.naturalWidth > 0 ? 1 : 0); }; i.onerror = function () { res(0); }; i.src = "assets/rig/" + window.TQ_RIG.parts[n].file; });
   })).then(function (r) { var ok = r.reduce(function (a, b) { return a + b; }, 0); window.max.outlet("ui", "ack", "rig", ok, r.length - ok, ims.length ? "sprite" : "vector"); });
-  // m4l_36：人物モデルの読み込み結果を Max へ（tq_device.js が Max Console に書く。core には渡さない）
+  // m4l_38：人物モデルの読み込み結果を Max へ（tq_device.js が Max Console に書く。core には渡さない）
   if (hero.ready) hero.ready.then(function (s) {
     window.max.outlet("ui", "tempo", s.status, String(s.mocSha256 || "-").slice(0, 16), s.runtime || "-", s.drawables || 0, s.parameters || 0, s.readyMs || 0, s.resource || "-", String(s.error || "-").slice(0, 120), String(s.artSetSha256 || "-").slice(0, 16));
   });
@@ -765,7 +773,11 @@ function showOnly(phase, animate) {
   $("judgeLine").style.display = phase === "practice" ? "none" : "";
   $("beatLamps").style.display = phase === "practice" ? "none" : "";
   $("judge").style.display = phase === "practice" ? "none" : "";
-  heroPlace(!game, animate && !!hero.setSceneBase);
+  // Keep the scroll's left finial clear of the baton while the large
+  // menu portrait recedes. Notes already arrive separately from the right.
+  if (studyScroll) $("ribbon").removeAttribute("transform");
+  studyScroll = phase === "learn" && V.stageId === "s4" && !reduceUIMotion.matches && animate;
+  heroPlace(!game, animate && !!hero.setSceneBase && !(phase === "learn" && V.stageId === "s4" && reduceUIMotion.matches));
   document.querySelectorAll("#crowd .fan").forEach(function (g) { g.setAttribute("opacity", (game && +g.getAttribute("data-x") > 780) ? 0 : 1); });
 }
 function setProg(n) { ["pl1", "pl2", "pl3"].forEach(function (id, i) { $(id).className = (i + 1 === n) ? "cur" : ""; }); }
@@ -827,7 +839,8 @@ function onPhase(ev) {
     V.score = 0; V.combo = 0;
     showOnly("learn", prev === "title" || prev === "result"); banner(""); toast("");
     $("modeTag").textContent = "学習"; $("modeTag").className = "tag learn"; setProg(1);
-    if (prev === "title" || prev === "result") scenePose("think");
+    if (V.stageId === "s4") scenePose("think", "intervalStudy");
+    else if (prev === "title" || prev === "result") scenePose("think");
     else hero.setBase("think");
     return;
   }
@@ -876,7 +889,7 @@ function onPhase(ev) {
   }
   if (ev.phase === "result") {
     banner(""); showOnly("result"); setProg(3);
-    hero.setBase("cheer"); hero.setStatic("cheer");
+    scenePose("cheer");
     V.result = ev.result; fillResult(ev.result, prev !== "result");
   }
 }
@@ -963,7 +976,9 @@ function learnOk(ev) {
   L.state = "done"; L.doneT = T();
   if (!ev.quiet && firstAnswer) {
     feedbackSound("correct");
-    hero.trigger(hitPoseFor(L.m));
+    var gesture = hitPoseFor(L.m);
+    if (V.stageId === "s4") hero.trigger(hitPoseFor(L.m, L.spellings[0]), { sequence:gesture, step:stepOf(L.m, L.spellings[0]) });
+    else hero.trigger(gesture);
     if (L.answerKind !== "choice") fxHit(L.x, yOf(L.m, L.spellings[0]), "perfect", true);
     pitchList(L).forEach(function (m) { flashKey(m, "ok"); });
   }
@@ -1141,7 +1156,7 @@ function renderBaton(t) {
   var p = age / life, a = 1 - p * p, color = big ? "#ffce4d" : "#57f9ea";
   pool.setAttribute("color", color);
   pool.setAttribute("opacity", (big ? .95 : .6) * (1 - p));
-  pool.setAttribute("transform", "translate(206,641) scale(" + (.71 + (big ? .46 : .26) * (1 - Math.pow(1-p,3))) + ")");
+  pool.setAttribute("transform", "translate(141,641) scale(" + (.71 + (big ? .46 : .26) * (1 - Math.pow(1-p,3))) + ")");
   var g = mk("g", { "data-baton":"tip", opacity:a }, fxLayer);
   if (batonTrace.length > 1) {
     // A feathered ribbon should not read as a second rigid baton.
@@ -1795,7 +1810,8 @@ function frame(t, dt) {
     g.firstChild.setAttribute("transform", "rotate(" + a.toFixed(1) + " -6 -4)");
   });
   hero.update(dt, beatPhase, energy, { beat: beat, tempo: tempo, running: !!running,
-    title: V.phase === "title", amount: idleAmount(beat, tempo) });
+    title: V.phase === "title", recital: V.phase === "title" && !reduceUIMotion.matches,
+    reduced: reduceUIMotion.matches, amount: idleAmount(beat, tempo) });
   renderFx(t); renderBaton(t); renderKeys(t);
   if (showDbg) $("dbg").textContent = (BR.local ? "local" : "max") + "  beat " + beat.toFixed(2) + "  tempo " + tempo.toFixed(1) + "  run " + (running ? 1 : 0) + (BR.local ? "  outLat " + (outLat() * 1000).toFixed(0) + "ms  calib " + calibMs + "ms" : "  clk " + (BR.dc ? BR.dc.n : 0));
 }
@@ -1897,7 +1913,7 @@ function boot() {
     var scr = Q.get("screen");
     if (scr === "learn") BR.send("learn"); else if (scr === "challenge") BR.send("challenge");
     window.__advance(at, 60);
-    // m4l_36：人物モデルの読み込み（成功・失敗とも）が決まってから準備完了にする
+    // m4l_38：人物モデルの読み込み（成功・失敗とも）が決まってから準備完了にする
     if (hero.ready) hero.ready.then(function () { document.body.setAttribute("data-ready", "1"); });
     else document.body.setAttribute("data-ready", "1");
   } else {
